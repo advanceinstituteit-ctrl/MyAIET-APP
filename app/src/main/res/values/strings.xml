@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">AIET Institute</string>
+    <string name="institute_full_name">Advanced Institute of Education &amp; Technology</string>
+    <string name="institute_tagline">Learn. Practice. Build. Succeed.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+</resources>

@@ -1,0 +1,356 @@
+{
+  "entities": {
+    "RoleMarker": {
+      "title": "RoleMarker",
+      "description": "Trusted server-checked RBAC role assignment marker for admins and teachers",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Assigned user UID" },
+        "email": { "type": "string", "description": "Optional user email" },
+        "assignedBy": { "type": "string", "description": "Admin UID who assigned the role" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "assignedBy", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "PII-isolated AIET user account profile for Student, Teacher, or Admin",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "Full display name" },
+        "email": { "type": "string", "description": "Email address (PII)" },
+        "phone": { "type": "string", "description": "Optional phone number (PII)" },
+        "photoUrl": { "type": "string", "description": "Optional profile photo URL" },
+        "role": { "type": "string", "enum": ["STUDENT", "TEACHER", "ADMIN"], "description": "Account role" },
+        "bio": { "type": "string", "description": "Short biography or specialization" },
+        "language": { "type": "string", "enum": ["en", "hi"], "description": "Preferred UI language" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "displayName", "role", "language", "createdAt", "updatedAt"]
+    },
+    "CourseCategory": {
+      "title": "CourseCategory",
+      "description": "Dynamically managed AIET course category",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Category display title" },
+        "description": { "type": "string", "description": "Category overview" },
+        "iconKey": { "type": "string", "description": "Icon token name" },
+        "sortOrder": { "type": "integer", "description": "Display ordering index" },
+        "courseCount": { "type": "integer", "description": "Cached course count" },
+        "status": { "type": "string", "enum": ["PUBLISHED", "DRAFT"], "description": "Visibility status" },
+        "createdBy": { "type": "string", "description": "Creator UID" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["name", "description", "iconKey", "sortOrder", "courseCount", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Dynamic computer/IT training course managed by Admin and Instructors",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string", "description": "Parent category document ID" },
+        "categoryName": { "type": "string", "description": "Denormalized category name" },
+        "title": { "type": "string", "description": "Course title" },
+        "shortCode": { "type": "string", "description": "Course code (e.g., ADCA, PY-101)" },
+        "description": { "type": "string", "description": "Full course overview" },
+        "duration": { "type": "string", "description": "Course duration label (e.g., 12 Weeks)" },
+        "level": { "type": "string", "enum": ["BEGINNER", "INTERMEDIATE", "ADVANCED"], "description": "Skill level" },
+        "language": { "type": "string", "description": "Course delivery language" },
+        "feeInr": { "type": "integer", "description": "Course fee in INR (0 for free)" },
+        "instructorId": { "type": "string", "description": "Assigned instructor UID" },
+        "instructorName": { "type": "string", "description": "Instructor display name" },
+        "thumbnailKey": { "type": "string", "description": "Thumbnail style key" },
+        "syllabus": { "type": "array", "description": "Course syllabus modules (max 30)" },
+        "outcomes": { "type": "array", "description": "Learning outcomes (max 20)" },
+        "featured": { "type": "boolean", "description": "Featured on home dashboard" },
+        "popular": { "type": "boolean", "description": "Popular badge flag" },
+        "enrolledCount": { "type": "integer", "description": "Display enrollment count" },
+        "status": { "type": "string", "enum": ["PUBLISHED", "DRAFT"], "description": "Publication status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "categoryId", "categoryName", "title", "shortCode", "description", "duration",
+        "level", "language", "feeInr", "instructorId", "instructorName", "thumbnailKey",
+        "syllabus", "outcomes", "featured", "popular", "enrolledCount", "status",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "Lesson": {
+      "title": "Lesson",
+      "description": "Video lecture and structured lesson belonging to a course",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string", "description": "Parent course document ID" },
+        "courseTitle": { "type": "string", "description": "Denormalized course title" },
+        "title": { "type": "string", "description": "Lesson title" },
+        "summary": { "type": "string", "description": "Lesson lecture notes and summary" },
+        "videoUrl": { "type": "string", "description": "Authorized video stream URL" },
+        "durationMinutes": { "type": "integer", "description": "Duration in minutes" },
+        "orderIndex": { "type": "integer", "description": "Lesson sequence number" },
+        "materialTitle": { "type": "string", "description": "Optional downloadable attachment label" },
+        "materialUrl": { "type": "string", "description": "Optional downloadable attachment URL" },
+        "downloadable": { "type": "boolean", "description": "Whether study material download is allowed" },
+        "instructorId": { "type": "string", "description": "Author/instructor UID" },
+        "status": { "type": "string", "enum": ["PUBLISHED", "DRAFT"], "description": "Visibility status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "courseId", "courseTitle", "title", "summary", "videoUrl", "durationMinutes",
+        "orderIndex", "downloadable", "instructorId", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "StudyMaterial": {
+      "title": "StudyMaterial",
+      "description": "PDF notes, documents, cheat sheets, and practical lab files",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string", "description": "Parent course ID" },
+        "courseTitle": { "type": "string", "description": "Denormalized course title" },
+        "title": { "type": "string", "description": "Material title" },
+        "materialType": { "type": "string", "enum": ["PDF", "NOTES", "PRACTICAL", "CHEATSHEET"], "description": "Document type" },
+        "description": { "type": "string", "description": "Material description" },
+        "fileUrl": { "type": "string", "description": "Download or reference URL" },
+        "contentPreview": { "type": "string", "description": "Full inline study notes or lab steps" },
+        "downloadable": { "type": "boolean", "description": "Download permission flag" },
+        "instructorId": { "type": "string", "description": "Author UID" },
+        "status": { "type": "string", "enum": ["PUBLISHED", "DRAFT"], "description": "Visibility status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "courseId", "courseTitle", "title", "materialType", "description",
+        "fileUrl", "contentPreview", "downloadable", "instructorId", "status",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "Assignment": {
+      "title": "Assignment",
+      "description": "Course practical or written assignment",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string", "description": "Parent course ID" },
+        "courseTitle": { "type": "string", "description": "Denormalized course title" },
+        "title": { "type": "string", "description": "Assignment title" },
+        "instructions": { "type": "string", "description": "Detailed assignment instructions" },
+        "dueDateLabel": { "type": "string", "description": "Human-readable due date" },
+        "maxMarks": { "type": "integer", "description": "Maximum marks" },
+        "instructorId": { "type": "string", "description": "Creator instructor UID" },
+        "status": { "type": "string", "enum": ["PUBLISHED", "DRAFT"], "description": "Visibility status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "courseId", "courseTitle", "title", "instructions", "dueDateLabel",
+        "maxMarks", "instructorId", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "AssignmentSubmission": {
+      "title": "AssignmentSubmission",
+      "description": "Student submission and instructor grading record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Student UID" },
+        "studentName": { "type": "string", "description": "Student name" },
+        "assignmentId": { "type": "string", "description": "Target assignment document ID" },
+        "assignmentTitle": { "type": "string", "description": "Assignment title" },
+        "courseId": { "type": "string", "description": "Parent course ID" },
+        "answerText": { "type": "string", "description": "Student response or code solution" },
+        "attachmentName": { "type": "string", "description": "Optional attached file name" },
+        "attachmentUri": { "type": "string", "description": "Optional attachment reference or URL" },
+        "status": { "type": "string", "enum": ["SUBMITTED", "GRADED"], "description": "Submission grading state" },
+        "score": { "type": "integer", "description": "Awarded marks" },
+        "teacherFeedback": { "type": "string", "description": "Instructor feedback notes" },
+        "submittedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "userId", "studentName", "assignmentId", "assignmentTitle", "courseId",
+        "answerText", "status", "score", "submittedAt", "updatedAt"
+      ]
+    },
+    "ExamQuestion": {
+      "title": "ExamQuestion",
+      "description": "Multiple-choice examination question with explanation",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string", "description": "Parent course ID" },
+        "questionText": { "type": "string", "description": "Question prompt" },
+        "options": { "type": "array", "description": "2 to 6 answer choices" },
+        "correctIndex": { "type": "integer", "description": "0-based index of the correct option" },
+        "explanation": { "type": "string", "description": "Detailed answer explanation" },
+        "marks": { "type": "integer", "description": "Marks for this question" },
+        "instructorId": { "type": "string", "description": "Author UID" },
+        "status": { "type": "string", "enum": ["PUBLISHED", "DRAFT"], "description": "Visibility status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "courseId", "questionText", "options", "correctIndex", "explanation",
+        "marks", "instructorId", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "ExamResult": {
+      "title": "ExamResult",
+      "description": "Student online examination result record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Student UID" },
+        "studentName": { "type": "string", "description": "Student display name" },
+        "courseId": { "type": "string", "description": "Course ID" },
+        "courseTitle": { "type": "string", "description": "Course title" },
+        "totalQuestions": { "type": "integer", "description": "Total MCQ count" },
+        "correctAnswers": { "type": "integer", "description": "Correct answers count" },
+        "scorePercent": { "type": "integer", "description": "Score percentage 0-100" },
+        "passed": { "type": "boolean", "description": "Pass status (>= 60%)" },
+        "durationSeconds": { "type": "integer", "description": "Elapsed exam time in seconds" },
+        "takenAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "userId", "studentName", "courseId", "courseTitle", "totalQuestions",
+        "correctAnswers", "scorePercent", "passed", "durationSeconds", "takenAt"
+      ]
+    },
+    "Enrollment": {
+      "title": "Enrollment",
+      "description": "Student course enrollment and lesson progress tracking",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Student UID" },
+        "studentName": { "type": "string", "description": "Student name" },
+        "courseId": { "type": "string", "description": "Course document ID" },
+        "courseTitle": { "type": "string", "description": "Denormalized course title" },
+        "categoryName": { "type": "string", "description": "Denormalized category name" },
+        "completedLessonIds": { "type": "array", "description": "Completed lesson IDs" },
+        "totalLessons": { "type": "integer", "description": "Total lessons in course" },
+        "progressPercent": { "type": "integer", "description": "Completion percentage 0-100" },
+        "status": { "type": "string", "enum": ["ACTIVE", "COMPLETED"], "description": "Enrollment status" },
+        "feePaidInr": { "type": "integer", "description": "Fee paid in INR" },
+        "paymentRef": { "type": "string", "description": "Payment reference ID" },
+        "enrolledAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "userId", "studentName", "courseId", "courseTitle", "categoryName",
+        "completedLessonIds", "totalLessons", "progressPercent", "status",
+        "feePaidInr", "paymentRef", "enrolledAt", "updatedAt"
+      ]
+    },
+    "Certificate": {
+      "title": "Certificate",
+      "description": "Verifiable AIET course completion certificate",
+      "type": "object",
+      "properties": {
+        "certificateCode": { "type": "string", "description": "Unique verification ID (matches doc ID)" },
+        "userId": { "type": "string", "description": "Student UID" },
+        "studentName": { "type": "string", "description": "Student full name" },
+        "courseId": { "type": "string", "description": "Course document ID" },
+        "courseTitle": { "type": "string", "description": "Course title" },
+        "grade": { "type": "string", "description": "Achievement grade (e.g., Distinction, A+)" },
+        "issuedBy": { "type": "string", "description": "Issuing institute authority" },
+        "verified": { "type": "boolean", "description": "Verification status" },
+        "issuedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "certificateCode", "userId", "studentName", "courseId", "courseTitle",
+        "grade", "issuedBy", "verified", "issuedAt"
+      ]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Course enrollment transaction and receipt record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Student UID" },
+        "studentName": { "type": "string", "description": "Student display name" },
+        "courseId": { "type": "string", "description": "Course ID" },
+        "courseTitle": { "type": "string", "description": "Course title" },
+        "amountInr": { "type": "integer", "description": "Amount in INR" },
+        "method": { "type": "string", "enum": ["RAZORPAY_TEST", "UPI", "CARD", "FREE_SCHOLARSHIP"], "description": "Payment channel" },
+        "status": { "type": "string", "enum": ["PAID", "REFUNDED"], "description": "Payment status" },
+        "referenceId": { "type": "string", "description": "Transaction reference number" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "userId", "studentName", "courseId", "courseTitle", "amountInr",
+        "method", "status", "referenceId", "createdAt"
+      ]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Institute announcements and course notifications",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Notification title" },
+        "body": { "type": "string", "description": "Notification message body" },
+        "category": { "type": "string", "enum": ["ANNOUNCEMENT", "COURSE_UPDATE", "EXAM", "ASSIGNMENT", "NEW_LECTURE"], "description": "Notification category" },
+        "courseId": { "type": "string", "description": "Optional related course ID" },
+        "authorId": { "type": "string", "description": "Sender UID" },
+        "authorName": { "type": "string", "description": "Sender display name" },
+        "status": { "type": "string", "enum": ["PUBLISHED", "DRAFT"], "description": "Visibility status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["title", "body", "category", "authorId", "authorName", "status", "createdAt"]
+    },
+    "CourseMessage": {
+      "title": "CourseMessage",
+      "description": "Student-instructor course Q&A message",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string", "description": "Related course ID" },
+        "courseTitle": { "type": "string", "description": "Course title" },
+        "studentId": { "type": "string", "description": "Student participant UID" },
+        "senderId": { "type": "string", "description": "Message sender UID" },
+        "senderName": { "type": "string", "description": "Sender display name" },
+        "senderRole": { "type": "string", "enum": ["STUDENT", "TEACHER", "ADMIN"], "description": "Sender role" },
+        "body": { "type": "string", "description": "Message text" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["courseId", "courseTitle", "studentId", "senderId", "senderName", "senderRole", "body", "createdAt"]
+    },
+    "InstituteSettings": {
+      "title": "InstituteSettings",
+      "description": "Admin-managed institute configuration",
+      "type": "object",
+      "properties": {
+        "instituteName": { "type": "string", "description": "Institute full name" },
+        "tagline": { "type": "string", "description": "Institute tagline" },
+        "supportEmail": { "type": "string", "description": "Helpdesk email" },
+        "supportPhone": { "type": "string", "description": "Helpline number" },
+        "certificatePrefix": { "type": "string", "description": "Certificate ID prefix" },
+        "allowNewEnrollments": { "type": "boolean", "description": "Enrollment toggle" },
+        "status": { "type": "string", "enum": ["ACTIVE"], "description": "Active settings flag" },
+        "updatedBy": { "type": "string", "description": "Admin UID" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "instituteName", "tagline", "supportEmail", "supportPhone",
+        "certificatePrefix", "allowNewEnrollments", "status", "updatedBy", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": { "schema": { "$ref": "#/entities/RoleMarker" }, "description": "Trusted admin role markers" },
+    "/teachers/{uid}": { "schema": { "$ref": "#/entities/RoleMarker" }, "description": "Trusted teacher/instructor role markers" },
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "User profiles with PII isolation" },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/CourseCategory" }, "description": "Dynamic course categories" },
+    "/courses/{courseId}": { "schema": { "$ref": "#/entities/Course" }, "description": "Dynamic courses" },
+    "/lessons/{lessonId}": { "schema": { "$ref": "#/entities/Lesson" }, "description": "Course video lectures and lessons" },
+    "/materials/{materialId}": { "schema": { "$ref": "#/entities/StudyMaterial" }, "description": "PDF notes and practical study materials" },
+    "/assignments/{assignmentId}": { "schema": { "$ref": "#/entities/Assignment" }, "description": "Course assignments" },
+    "/submissions/{submissionId}": { "schema": { "$ref": "#/entities/AssignmentSubmission" }, "description": "Student assignment submissions and grades" },
+    "/exam_questions/{questionId}": { "schema": { "$ref": "#/entities/ExamQuestion" }, "description": "Online examination MCQ bank" },
+    "/exam_results/{resultId}": { "schema": { "$ref": "#/entities/ExamResult" }, "description": "Student examination results" },
+    "/enrollments/{enrollmentId}": { "schema": { "$ref": "#/entities/Enrollment" }, "description": "Student enrollments and lesson progress" },
+    "/certificates/{certificateId}": { "schema": { "$ref": "#/entities/Certificate" }, "description": "Verifiable course completion certificates" },
+    "/payments/{paymentId}": { "schema": { "$ref": "#/entities/PaymentRecord" }, "description": "Course fee transactions" },
+    "/announcements/{announcementId}": { "schema": { "$ref": "#/entities/Announcement" }, "description": "Institute and course announcements" },
+    "/messages/{messageId}": { "schema": { "$ref": "#/entities/CourseMessage" }, "description": "Student-instructor Q&A messages" },
+    "/app_settings/{settingId}": { "schema": { "$ref": "#/entities/InstituteSettings" }, "description": "Institute-wide settings" }
+  }
+}

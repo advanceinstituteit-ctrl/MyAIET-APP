@@ -1,0 +1,6 @@
+{
+  "name": "AIET Institute",
+  "description": "Advanced Institute of Education & Technology — comprehensive computer, programming, cloud, DevOps, networking, and AI learning platform with role-based admin, instructor, and student workflows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
